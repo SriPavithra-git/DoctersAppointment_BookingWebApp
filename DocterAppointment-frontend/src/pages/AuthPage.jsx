@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { apiFetch } from "../api";
+import { getApiErrorMessage } from "../errors";
 import "../styles/auth.css";
 
 export default function AuthPage({ onLogin }) {
@@ -9,19 +10,6 @@ export default function AuthPage({ onLogin }) {
   const [error, setError] = useState("");
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-
-  // Parse Spring Boot validation errors which can come back in several shapes
-  const extractError = (data) => {
-    if (data.error) return data.error;
-    if (data.message) return data.message;
-    // Spring @Valid errors return { errors: [{defaultMessage: "..."}] }
-    if (Array.isArray(data.errors) && data.errors.length > 0)
-      return data.errors.map((e) => e.defaultMessage || e.field).join(", ");
-    // Spring default 400 shape: { fieldErrors: [...] }
-    if (Array.isArray(data.fieldErrors) && data.fieldErrors.length > 0)
-      return data.fieldErrors.map((e) => e.defaultMessage).join(", ");
-    return "Something went wrong. Please check your inputs.";
-  };
 
   const handleSubmit = async () => {
     setError("");
@@ -41,8 +29,7 @@ export default function AuthPage({ onLogin }) {
           body: JSON.stringify(body),
         });
         const data = await res.json();
-        console.log("Register error body:", JSON.stringify(data, null, 2));
-        if (!res.ok) throw new Error(extractError(data));
+        if (!res.ok) throw new Error(getApiErrorMessage(data, "Please check your registration details."));
         setMode("login");
         setError("");
         setForm((f) => ({ ...f, name: "", phone: "" }));
@@ -54,7 +41,7 @@ export default function AuthPage({ onLogin }) {
           body: JSON.stringify({ email: form.email.trim(), password: form.password }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(extractError(data));
+        if (!res.ok) throw new Error(getApiErrorMessage(data, "Please check your email and password."));
         // data.token comes from JwtResponse which has a `token` field
         const meRes = await apiFetch("/api/users/me", {
           headers: { Authorization: `Bearer ${data.token}` },

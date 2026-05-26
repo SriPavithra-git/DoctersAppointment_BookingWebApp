@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getApiErrorMessage } from "../errors";
 import "../styles/book.css";
 
 const TIME_SLOTS = [
@@ -72,10 +73,7 @@ export default function BookAppointment({ authFetch, onBooked }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        const msg = data.error || data.message
-          || (Array.isArray(data.errors) && data.errors.map((e) => e.defaultMessage).join(", "))
-          || JSON.stringify(data);
-        throw new Error(msg);
+        throw new Error(getApiErrorMessage(data, "Unable to book appointment."));
       }
       setSuccess(`Appointment booked with ${displayDoctorName(selected.name)} on ${date} at ${time}!`);
       setTime("");

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getApiErrorMessage } from "../errors";
 import "../styles/profile.css";
 
 export default function ProfileSection({ user, authFetch, setUser }) {
@@ -19,7 +20,7 @@ export default function ProfileSection({ user, authFetch, setUser }) {
         body: JSON.stringify({ name: form.name, phone: form.phone }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Update failed");
+      if (!res.ok) throw new Error(getApiErrorMessage(data, "Update failed"));
       setUser(data);
       setSuccess("Profile updated successfully!");
       setTimeout(() => setSuccess(""), 3000);
