@@ -50,6 +50,7 @@ Backend:
 
 ```powershell
 cd DocterAppointment-backend
+Copy-Item .env.example .env
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -57,5 +58,6 @@ Frontend:
 
 ```powershell
 cd DocterAppointment-frontend
+Copy-Item .env.example .env.local
 npm run dev
 ```
